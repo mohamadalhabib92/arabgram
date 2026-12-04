@@ -75,12 +75,76 @@ export function latestForUnit(log: FluencyLog, unitId: number): FluencyRecord | 
   return null;
 }
 
+/** Vitesse utile : mots/minute × précision (0–1). */
+export function fluencyProduct(rec: Pick<FluencyRecord, 'wpm' | 'accuracy'>): number {
+  return rec.wpm * rec.accuracy;
+}
+
+function calendarDay(at: string): string | null {
+  const t = Date.parse(at);
+  if (Number.isNaN(t)) return /^\d{4}-\d{2}-\d{2}/.test(at) ? at.slice(0, 10) : null;
+  const d = new Date(t);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/** Lundi de la semaine locale (YYYY-MM-DD), pour grouper sans dépendre de la langue. */
+export function weekStart(day: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const [y, m, d] = day.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1) return null;
+  const delta = dt.getDay() === 0 ? -6 : 1 - dt.getDay();
+  dt.setDate(dt.getDate() + delta);
+  const mm = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${dt.getFullYear()}-${mm}-${dd}`;
+}
+
+export type FluencyWeek = { week: string; checks: number; score: number };
+
+/** Moyenne hebdomadaire de (mots/min × précision), de la plus ancienne à la plus récente. */
+export function weeklyFluency(log: FluencyLog, limit = 8): FluencyWeek[] {
+  const groups = new Map<string, number[]>();
+  for (const rec of log.checks) {
+    const day = calendarDay(rec.at);
+    const week = day ? weekStart(day) : null;
+    if (!week || !Number.isFinite(rec.wpm) || !Number.isFinite(rec.accuracy)) continue;
+    const scores = groups.get(week) ?? [];
+    scores.push(fluencyProduct(rec));
+    groups.set(week, scores);
+  }
+  const weeks = [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([week, scores]) => ({
+      week,
+      checks: scores.length,
+      score: Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length),
+    }));
+  return weeks.slice(-limit);
+}
+
+/** Écart entre les deux dernières semaines. Null s’il n’y en a qu’une. */
+export function fluencyTrend(weeks: FluencyWeek[]): number | null {
+  if (weeks.length < 2) return null;
+  return weeks[weeks.length - 1].score - weeks[weeks.length - 2].score;
+}
+
 export async function saveFluencyCheck(
   storage: { getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void> },
   key: string,
   rec: FluencyRecord,
 ): Promise<FluencyLog> {
-  const next = appendCheck(parseFluency(await storage.getItem(key)), rec);
-  await storage.setItem(key, JSON.stringify(next));
+  const raw = await storage.getItem(key);
+  const next = appendCheck(parseFluency(raw), rec);
+  let base: Record<string, unknown> = {};
+  try {
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed as Record<string, unknown>;
+  } catch {
+    base = {};
+  }
+  await storage.setItem(key, JSON.stringify({ ...base, checks: next.checks }));
   return next;
 }

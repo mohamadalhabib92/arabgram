@@ -35,3 +35,25 @@ La course du guide mesure déjà une allure sur des passages fixes. Il manquait 
 **Fichiers.** `src/lib/arabicRun.ts`, `src/components/common.tsx`, `src/app/(tabs)/learn.tsx`.
 
 **Tests.** `src/kaizen.test.ts` : isolat, pas de double isolat, alignement droite et rtl.
+
+## 2026-12-04
+
+### 1. Tendance hebdomadaire de lecture
+
+**Avant.** Chaque lecture chronométrée gardait mots/min et précision dans `arabgram:fluency@v1`, sans les rapprocher d’une semaine à l’autre.
+
+**Après.** L’onglet Progrès montre jusqu’à huit semaines. Le score d’une semaine est la moyenne de (mots/min × précision). L’écart avec la semaine précédente est indiqué. Une date illisible est ignorée. Une nouvelle mesure réécrit la clé en laissant les champs inconnus du fichier.
+
+**Fichiers.** `src/lib/fluency.ts`, `src/app/(tabs)/progress.tsx`.
+
+**Tests.** `src/kaizen.test.ts` : deux semaines, moyenne 25 puis 15, écart −10, champ `note` conservé.
+
+### 2. Révision espacée des formes
+
+**Avant.** L’exercice proposait toujours les six premières lettres liantes, sans mémoire.
+
+**Après.** Chaque couple lettre + place a une boîte (1 à 5) et une échéance, sur la clé neuve `arabgram:forms@v1`. Intervalles : 0, 1, 3, 7, 16 jours, comme les leçons, sans ouvrir `arabgram@v1` ni `arabgram:fluency@v1`. La séance prend d’abord les cartes échues, puis les lettres jamais vues (six au plus). S’il n’y a rien aujourd’hui, la prochaine date s’affiche. Une réponse fausse ramène la carte en boîte 1, due le jour même.
+
+**Fichiers.** `src/lib/formsSrs.ts`, `src/app/forms.tsx`.
+
+**Tests.** `src/kaizen.test.ts` : montée de boîte, erreur, cartes futures écartées, champ inconnu gardé, les deux autres clés intactes.

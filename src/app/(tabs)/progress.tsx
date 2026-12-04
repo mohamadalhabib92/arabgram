@@ -9,6 +9,8 @@ import { UNITS } from '@/data/curriculum';
 import { PASSAGES } from '@/data/passages';
 import { PHONETIC_TEST } from '@/data/tashkil';
 import { unitInk } from '@/theme';
+import { fluencyTrend, weeklyFluency } from '@/lib/fluency';
+import { useFluencyLog } from '@/lib/fluencyStore';
 import { useI18n } from '@/lib/i18n';
 import { addDaysIso, boxCounts, store, streak, today, unitProgress } from '@/state';
 
@@ -16,6 +18,9 @@ export default function ProgressTab() {
   const p = useTheme();
   const { t, pick, lang } = useI18n();
   const s = store.use();
+  const fluencyWeeks = weeklyFluency(useFluencyLog());
+  const fluencyDelta = fluencyTrend(fluencyWeeks);
+  const maxFluency = Math.max(1, ...fluencyWeeks.map((w) => w.score));
   const cards = Object.values(s.srs);
   const asNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
   const ok = cards.reduce((n, c) => n + asNum(c?.ok), 0);
@@ -56,6 +61,32 @@ export default function ProgressTab() {
             })}
           </View>
           <T v="caption" muted>{pick({ fr: `Objectif quotidien : ${s.settings.dailyGoal} XP (vert = atteint)`, ar: `الهَدَفُ اليَوْمِيّ: ${s.settings.dailyGoal}`, en: `Daily goal: ${s.settings.dailyGoal} XP (green = reached)` })}</T>
+        </Card>
+      </Section>
+
+      <Section title={pick({ fr: 'Lecture : vitesse × précision', ar: 'القِرَاءَة: السُّرْعَة × الدِّقَّة', en: 'Reading: speed × accuracy' })}>
+        <Card>
+          {fluencyWeeks.length === 0 ? (
+            <T v="small" muted>{pick({ fr: 'Pas encore de lecture chronométrée.', ar: 'لَا قِرَاءَةَ مُوَقَّتَةَ بَعْد.', en: 'No timed reading yet.' })}</T>
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 110, gap: 8 }}>
+              {fluencyWeeks.map((w) => (
+                <View key={w.week} style={{ flex: 1, alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`${w.week}: ${w.score}`}>
+                  <View style={{ width: '70%', height: Math.max(4, (w.score / maxFluency) * 84), borderRadius: 6, backgroundColor: alpha(p.primary, 0.7) }} />
+                  <T v="caption" muted>{w.week.slice(8)}</T>
+                </View>
+              ))}
+            </View>
+          )}
+          <T v="caption" muted>
+            {fluencyDelta == null
+              ? pick({ fr: 'Une barre par semaine (lundi). Le score est la moyenne des mots/min × précision.', ar: 'عَمُودٌ لِكُلِّ أُسْبُوع. المُعَدَّل: كَلِمَة/د × الدِّقَّة.', en: 'One bar per week (Monday). The score is the average of wpm × accuracy.' })
+              : pick({
+                  fr: `Semaine en cours ${fluencyDelta > 0 ? '+' : ''}${fluencyDelta} par rapport à la précédente.`,
+                  ar: `هٰذَا الأُسْبُوع ${fluencyDelta > 0 ? '+' : ''}${fluencyDelta}.`,
+                  en: `This week ${fluencyDelta > 0 ? '+' : ''}${fluencyDelta} versus the previous one.`,
+                })}
+          </T>
         </Card>
       </Section>
 
