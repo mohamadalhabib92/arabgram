@@ -26,7 +26,7 @@ Application pour **apprendre à lire l’arabe** lettre après lettre, avec le t
   - contraste élevé, thèmes clair et sombre ;
   - translittération masquable, animations réduites ;
   - libellés pour lecteurs d’écran ; `lang`/`dir` corrects en arabe.
-- Export JSON de la progression ; réinitialisation.
+- Export JSON de la progression ; réinitialisation. L’export des Réglages porte le profil `arabgram@v1`. Les historiques secondaires (`arabgram:forms@v1`, `arabgram:fluency@v1`, `arabgram:focus@v1`) restent sur l’appareil. Un JSON illisible n’est pas remplacé par un objet vide : les octets d’origine sont recopiés sous une clé `…:quarantine:<horodatage>`.
 
 ## Contenu et licences
 
