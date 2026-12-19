@@ -1,5 +1,6 @@
 import { letterForms } from '@/data/curriculum';
 import { distinctLetter, FORM_POSITIONS, type FormPosition, type FormQuestion } from '@/lib/formsDrill';
+import { baseForWrite, readStoredObject, type JsonStorage } from '@/lib/safeJson';
 
 /**
  * Révision espacée des formes, hors ligne.
@@ -113,19 +114,14 @@ export function nextFormDue(box: FormBox, day: string): string | null {
   return best;
 }
 
-export async function saveFormBox(
-  storage: { getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void> },
-  key: string,
-  box: FormBox,
-): Promise<void> {
-  const raw = await storage.getItem(key);
-  let base: Record<string, unknown> = {};
-  try {
-    const parsed = raw ? JSON.parse(raw) : {};
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed as Record<string, unknown>;
-  } catch {
-    base = {};
-  }
+export async function loadFormBox(storage: JsonStorage, key: string): Promise<FormBox> {
+  const value = await readStoredObject(storage, key);
+  if (!value) return { cards: {} };
+  return parseForms(JSON.stringify(value));
+}
+
+export async function saveFormBox(storage: JsonStorage, key: string, box: FormBox): Promise<void> {
+  const base = await baseForWrite(storage, key);
   const prev = base.cards && typeof base.cards === 'object' && !Array.isArray(base.cards) ? (base.cards as Record<string, unknown>) : {};
   const cards: Record<string, unknown> = { ...prev };
   for (const [id, card] of Object.entries(box.cards)) {

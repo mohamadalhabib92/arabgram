@@ -57,3 +57,15 @@ La course du guide mesure déjà une allure sur des passages fixes. Il manquait 
 **Fichiers.** `src/lib/formsSrs.ts`, `src/app/forms.tsx`.
 
 **Tests.** `src/kaizen.test.ts` : montée de boîte, erreur, cartes futures écartées, champ inconnu gardé, les deux autres clés intactes.
+
+## 2026-12-19
+
+### Quarantaine des clés secondaires
+
+**Avant.** `arabgram@v1` refusait déjà d’écraser un JSON illisible. Les clés `arabgram:forms@v1`, `arabgram:fluency@v1` et `arabgram:focus@v1` lisaient un fichier cassé comme un objet vide, puis une écriture suivante pouvait remplacer les octets d’origine.
+
+**Après.** Un JSON illisible ou non objet est recopié sous `${clé}:quarantine:<horodatage>` avant tout repli en mémoire. Si cette copie échoue, la clé d’origine n’est pas réécrite. Les fichiers valides, y compris leurs champs inconnus, se relisent comme avant. L’export des Réglages reste celui de `arabgram@v1` ; les copies de quarantaine secondaires restent locales.
+
+**Fichiers.** `src/lib/safeJson.ts`, `src/lib/formsSrs.ts`, `src/lib/fluency.ts`, `src/lib/fluencyStore.ts`, `src/kit/focus.ts`, `src/app/forms.tsx`.
+
+**Tests.** `src/secondary-persist.test.ts` : relecture inchangée des trois clés, quarantaine d’un JSON cassé ou non objet, refus d’écraser si la copie échoue.
