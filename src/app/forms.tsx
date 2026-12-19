@@ -6,7 +6,7 @@ import { Button, Card, EmptyState, Screen, T } from '@/kit/ui';
 import { AR, BackHeader } from '@/components/common';
 import { UNITS } from '@/data/curriculum';
 import { FORM_POSITIONS, type FormPosition, type FormQuestion } from '@/lib/formsDrill';
-import { FORMS_KEY, formCardId, localDay, nextFormDue, nextFormSession, parseForms, reviewForm, saveFormBox, type FormBox } from '@/lib/formsSrs';
+import { FORMS_KEY, formCardId, loadFormBox, localDay, nextFormDue, nextFormSession, reviewForm, saveFormBox, type FormBox } from '@/lib/formsSrs';
 import { useI18n } from '@/lib/i18n';
 
 const LABELS: Record<FormPosition, { fr: string; ar: string; en: string }> = {
@@ -29,10 +29,9 @@ export default function FormsDrill() {
 
   useEffect(() => {
     let alive = true;
-    AsyncStorage.getItem(FORMS_KEY)
-      .then((raw) => {
+    loadFormBox(AsyncStorage, FORMS_KEY)
+      .then((parsed) => {
         if (!alive) return;
-        const parsed = parseForms(raw);
         setBox(parsed);
         setQueue(nextFormSession(letters, parsed, localDay()));
       })

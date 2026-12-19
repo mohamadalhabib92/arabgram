@@ -1,3 +1,5 @@
+import { baseForWrite, readStoredObject, type JsonStorage } from '@/lib/safeJson';
+
 /**
  * Lecture courte d’une unité : mots déjà présents, vitesse et précision.
  * Historique sous une clé neuve. `arabgram@v1` n’est ni lu ni écrit.
@@ -131,20 +133,16 @@ export function fluencyTrend(weeks: FluencyWeek[]): number | null {
   return weeks[weeks.length - 1].score - weeks[weeks.length - 2].score;
 }
 
-export async function saveFluencyCheck(
-  storage: { getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void> },
-  key: string,
-  rec: FluencyRecord,
-): Promise<FluencyLog> {
+export async function loadFluency(storage: JsonStorage, key: string): Promise<FluencyLog> {
+  const value = await readStoredObject(storage, key);
+  if (!value) return EMPTY;
+  return parseFluency(JSON.stringify(value));
+}
+
+export async function saveFluencyCheck(storage: JsonStorage, key: string, rec: FluencyRecord): Promise<FluencyLog> {
   const raw = await storage.getItem(key);
   const next = appendCheck(parseFluency(raw), rec);
-  let base: Record<string, unknown> = {};
-  try {
-    const parsed = raw ? JSON.parse(raw) : {};
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) base = parsed as Record<string, unknown>;
-  } catch {
-    base = {};
-  }
+  const base = await baseForWrite(storage, key);
   await storage.setItem(key, JSON.stringify({ ...base, checks: next.checks }));
   return next;
 }

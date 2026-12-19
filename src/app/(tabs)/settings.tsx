@@ -149,6 +149,11 @@ export default function SettingsTab() {
           <ListItem
             icon="download-outline"
             title={pick({ fr: 'Exporter ma progression (JSON)', ar: 'تَصْدِيرُ التَّقَدُّم', en: 'Export my progress (JSON)' })}
+            sub={pick({
+              fr: 'Profil principal. Un fichier illisible n’est pas écrasé.',
+              ar: 'المَلَفُّ الرَّئِيسُ فَقَط. لَا يُسْتَبْدَلُ مَلَفٌّ غَيْرُ مَقْرُوء.',
+              en: 'Main profile only. Unreadable files are not overwritten.',
+            })}
             onPress={async () => {
               await exportText('arabgram-progression.json', JSON.stringify(exportLearningRecord(), null, 2), 'application/json');
               toast(pick({ fr: 'Export prêt', ar: 'تَمَّ التَّصْدِير', en: 'Export ready' }), 'success');

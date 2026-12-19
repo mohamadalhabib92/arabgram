@@ -1,3 +1,5 @@
+import { baseForWrite, parseStoredObject, preserveUnreadable } from '@/lib/safeJson';
+
 /**
  * Mode Focus — logique pure (aucun import React Native), testée unitairement.
  *
@@ -269,13 +271,20 @@ export function createFocusStore(storage: FocusStorage, key: string) {
     key,
     async load(): Promise<FocusData> {
       try {
-        return parseFocusData(await storage.getItem(key));
+        const raw = await storage.getItem(key);
+        const inspected = parseStoredObject(raw);
+        if (!inspected.ok) {
+          await preserveUnreadable(storage, key, inspected.raw);
+          return emptyFocusData();
+        }
+        return parseFocusData(raw);
       } catch {
         return emptyFocusData();
       }
     },
     async save(data: FocusData): Promise<void> {
       try {
+        await baseForWrite(storage, key);
         await storage.setItem(key, JSON.stringify({ ...data, history: data.history.slice(-HISTORY_LIMIT) }));
       } catch {
         /* stockage indisponible : la session continue en mémoire */
