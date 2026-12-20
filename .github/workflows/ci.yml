@@ -27,3 +27,9 @@ jobs:
         run: npx expo export --platform web
         env:
           EXPO_NO_TELEMETRY: '1'
+      - name: Build Pages (PWA + site + pages légales)
+        run: npm run build:web
+        env:
+          EXPO_NO_TELEMETRY: '1'
+      - name: Vérifier les pages publiées
+        run: node scripts/check-pages.mjs

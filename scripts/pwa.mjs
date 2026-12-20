@@ -66,10 +66,23 @@ self.addEventListener('activate', (e) => {
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
+const STATIC = [/^\\/(?:privacy|support|terms|site|en|ar|de|fonts)(?:\\/|$)/];
+function isStaticPath(pathname) {
+  const prefix = ${JSON.stringify(scope)};
+  if (!pathname.startsWith(prefix)) return false;
+  const rest = '/' + pathname.slice(prefix.length);
+  return STATIC.some((re) => re.test(rest));
+}
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
+    const url = new URL(req.url);
+    // Pages statiques (site, confidentialité, assistance, conditions) : ne pas renvoyer l'app shell.
+    if (isStaticPath(url.pathname)) {
+      e.respondWith(fetch(req).catch(() => caches.match(req).then((hit) => hit || caches.match(url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname))));
+      return;
+    }
     // Réseau d'abord (mises à jour), sinon app shell en cache (hors ligne)
     e.respondWith(fetch(req).catch(() => caches.match(${JSON.stringify(scope + 'index.html')})));
     return;

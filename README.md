@@ -65,9 +65,21 @@ npm run serve:web       # http://localhost:8080/arabgram/
 
 ## GitHub Pages
 
-Le workflow `.github/workflows/pages.yml` construit `dist/` et le publie à chaque push sur `main`. Il faut activer **Settings → Pages → Source : GitHub Actions**.
+Le workflow `.github/workflows/pages.yml` construit `dist/` et le publie à chaque push sur `main`. Il faut activer **Settings → Pages → Source : GitHub Actions**. `release/next` ne déploie pas Pages.
 
 Dans `app.json`, `expo.experiments.baseUrl` vaut `/arabgram`. **Le dépôt doit donc s’appeler `arabgram`** ; sinon, ajustez cette valeur.
+
+Répartition des URL (l’app web reste à la racine, pour ne pas casser la PWA déjà installée) :
+
+| Chemin | Contenu |
+|---|---|
+| `/arabgram/` | PWA (inchangée) |
+| `/arabgram/site/` | Site produit (FR). Variantes : `/site/en/`, `/site/ar/` |
+| `/arabgram/privacy/` | Confidentialité FR. Variantes : `/en/privacy/`, `/ar/privacy/`, `/de/privacy/` |
+| `/arabgram/support/` | Assistance FR. Variantes : `/en/support/`, `/ar/support/`, `/de/support/` |
+| `/arabgram/terms/` | Conditions FR. Variantes : `/en/terms/`, `/ar/terms/`, `/de/terms/` |
+
+Les fichiers sources sont dans `public/`. `node scripts/write-site.mjs` régénère le HTML. `node scripts/check-pages.mjs` vérifie le build.
 
 ## Configuration (placeholders)
 
