@@ -27,6 +27,8 @@ jobs:
       - run: npx tsc --noEmit
       - name: Export web + PWA (baseUrl /arabgram)
         run: npm run build:web
+      - name: Vérifier PWA, site produit et pages légales
+        run: node scripts/check-pages.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,54 @@
+/* Pages légales ArabGram — contraste élevé, RTL, sans traceur. */
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("./fonts/NotoNaskhArabic.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --bg: #fbf7ef;
+  --text: #1e2622;
+  --muted: #3f4a44;
+  --primary: #0e4d45;
+  --link: #0b5a4d;
+  --border: #d9ccb4;
+  --focus: #0b3d8c;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 24px 18px 64px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 1.0625rem;
+}
+html[lang="ar"] body {
+  font-family: "Noto Naskh Arabic", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif;
+  line-height: 1.9;
+}
+h1 { font-size: 1.8rem; margin: 0.2em 0; line-height: 1.3; }
+h2 { font-size: 1.2rem; margin-top: 1.8em; border-bottom: 1px solid var(--border); padding-bottom: 0.2em; }
+.muted { color: var(--muted); font-size: 0.95rem; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+nav.foot { margin-top: 2em; font-size: 1rem; }
+.langs { font-size: 0.95rem; margin: 0 0 1.2em; }
+.langs a, .langs span {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 4px;
+}
+.langs [aria-current="page"] { font-weight: 700; color: var(--text); }
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.top a { font-weight: 700; text-decoration: none; color: var(--primary); }
